@@ -1,0 +1,12 @@
+version: '3.9'
+
+services:
+  jaobot:
+    build: .
+    container_name: jaobot
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+    stdin_open: true
+    tty: true
