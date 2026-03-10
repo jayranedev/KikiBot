@@ -80,7 +80,7 @@ def build_provider(user: User, identity: IdentityService) -> OpenAIProvider:
 
 def print_commands():
     print(f"\n{SEPARATOR}")
-    print("Commands: /sessions  /memory  /exit  /storage")
+    print("Commands: /sessions  /memory  /forget  /exit  /storage")
     print(SEPARATOR)
 
 
@@ -107,6 +107,31 @@ async def handle_command(cmd: str, memory: MemoryService, session: Session) -> b
         else:
             print("  No saved memories yet.")
         print(SEPARATOR)
+
+    elif cmd == "/forget":
+        memories = memory.list_explicit_memories()
+        print(f"\n{SEPARATOR}")
+        if not memories:
+            print("  No saved memories to delete.")
+            print(SEPARATOR)
+            return True
+        for i, m in enumerate(memories, 1):
+            print(f"  {i}. [{m.category}] {m.content}")
+        print(SEPARATOR)
+        try:
+            choice = input("Enter number to delete (or press Enter to cancel): ").strip()
+            if choice:
+                idx = int(choice) - 1
+                if 0 <= idx < len(memories):
+                    deleted = memory.delete_explicit_memory(memories[idx].id)
+                    if deleted:
+                        print(f"  Memory deleted.")
+                    else:
+                        print(f"  Could not delete memory.")
+                else:
+                    print("  Invalid selection.")
+        except ValueError:
+            print("  Invalid input.")
 
     elif cmd == "/storage":
         info = memory.get_storage_info()
